@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défi 2030</title>
+<style>
+:root{--bleu:#2f6bff;--rouge:#ff3d5a;--vert:#1fd18b;--fond:#0b0f1f;--carte:rgba(255,255,255,.07)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#f2f5ff;min-height:100vh;padding:20px;background:radial-gradient(circle at 20% 10%,#1b2a6b,transparent 40%),radial-gradient(circle at 80% 90%,#6b1b3a,transparent 40%),var(--fond)}
+h1{text-align:center;font-size:2rem;background:linear-gradient(90deg,var(--bleu),var(--rouge),var(--vert));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{text-align:center;opacity:.7;margin:6px 0 18px}
+.tabs{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.tab{padding:12px 26px;border:none;border-radius:16px;color:#fff;font-size:1rem;cursor:pointer;background:var(--carte)}
+.tab.on.fr{background:var(--bleu);box-shadow:0 0 22px var(--bleu)}
+.tab.on.py{background:var(--vert);box-shadow:0 0 22px var(--vert)}
+.bar{height:10px;max-width:600px;margin:0 auto 18px;background:var(--carte);border-radius:10px;overflow:hidden}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--bleu),var(--rouge),var(--vert));transition:width .4s}
+.card{max-width:600px;margin:auto;padding:24px;border-radius:24px;background:var(--carte);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)}
+#num{color:var(--vert);font-size:.9rem;margin-bottom:8px}
+#q{font-size:1.2rem;line-height:1.6;margin-bottom:16px;white-space:pre-wrap}
+.c{display:block;width:100%;padding:14px;margin-bottom:10px;border:2px solid transparent;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-size:1rem;text-align:left;cursor:pointer}
+.c:hover{border-color:var(--bleu)}
+.c.ok{background:var(--vert)}
+.c.no{background:var(--rouge)}
+.bot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+#next{padding:12px 24px;border:none;border-radius:14px;background:var(--bleu);color:#fff;font-size:1rem;cursor:pointer;opacity:.4}
+#next.actif{opacity:1}
+</style>
+</head>
+<body>
+<h1>Défi 2030</h1>
+<p class="sub">100 exercices de français · 100 exercices de Python</p>
+<div class="tabs">
+<button class="tab fr on" id="bf">Français</button>
+<button class="tab py" id="bp">Python</button>
+</div>
+<div class="bar"><div id="prog"></div></div>
+<div class="card">
+<div id="num"></div>
+<div id="q"></div>
+<div id="ch"></div>
+<div class="bot"><span id="sc">Score : 0</span><button id="next">Suivant</button></div>
+</div>
+<script>
+const Q=(q,ok,f1,f2)=>({q,c:f2===undefined?[ok,f1]:[ok,f1,f2],a:0});
+
+/* ================= FRANÇAIS : 10 formes différentes x 10 ================= */
+const FR=[];
+// 1) Présent, personnes différentes
+[["je","manger","mange","manges","mangent"],["tu","finir","finis","finit","finissons"],["il","aller","va","vas","vont"],["nous","avoir","avons","avez","ont"],["vous","être","êtes","sont","sommes"],["elles","faire","font","faites","fait"],["je","prendre","prends","prend","prennent"],["tu","voir","vois","voit","voyez"],["il","venir","vient","viens","venons"],["nous","dire","disons","dites","disent"]]
+.forEach(v=>FR.push(Q("Au présent : "+v[0]+" ___ ("+v[1]+")",v[2],v[3],v[4])));
+// 2) Futur simple
+[["je","partir","partirai","partirais","partais"],["tu","manger","mangeras","mangeais","mangerait"],["il","venir","viendra","venait","viendrait"],["nous","aller","irons","allions","irions"],["vous","faire","ferez","faisiez","feriez"],["ils","avoir","auront","avaient","auraient"],["je","être","serai","étais","serais"],["elle","voir","verra","voyait","verrait"],["tu","pouvoir","pourras","pouvais","pourrais"],["nous","finir","finirons","finissions","finirions"]]
+.forEach(v=>FR.push(Q("Au futur simple : "+v[0]+" ___ ("+v[1]+")",v[2],v[3],v[4])));
+// 3) Passé composé, auxiliaire être ou avoir
+[["Elle ___ allée au marché.","est","a"],["Nous ___ mangé ensemble.","avons","sommes"],["Ils ___ partis tôt.","sont","ont"],["Tu ___ fini ton travail ?","as","es"],["Je ___ tombé dans la rue.","suis","ai"],["Vous ___ vu ce film ?","avez","êtes"],["Elle ___ née à Fès.","est","a"],["Il ___ pris le bus.","a","est"],["Nous ___ arrivés en *****.","sommes","avons"],["Elles ___ acheté des fleurs.","ont","sont"]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2])));
+// 4) Compréhension de phrase
+[["« Karim a soif. » Que veut-il ?","Boire","Manger","Dormir"],["« Le magasin est fermé le dimanche. » On peut y aller...","Le lundi","Le dimanche","Jamais"],["« Sara est plus grande que Lina. » Qui est la plus petite ?","Lina","Sara","Elles sont égales"],["« Il pleut, prends ton parapluie. » Pourquoi ?","Pour ne pas être mouillé","Pour avoir chaud","Pour courir"],["« Le train part à 8h, il est 7h50. » Il reste...","10 minutes","50 minutes","1 heure"],["« Yassine a perdu ses clés. » Il ne peut pas...","Ouvrir la porte","Manger","Parler"],["« Ce livre coûte 200 dirhams, j'ai 150. » Je peux l'acheter ?","Non","Oui","Peut-être demain"],["« Maman cuisine du couscous vendredi. » On mange le couscous...","Vendredi","Lundi","Tous les jours"],["« Omar court vite, il a gagné. » Omar est arrivé...","Premier","Dernier","En *****"],["« La bibliothèque est silencieuse. » On doit...","Parler doucement","Crier","Chanter"]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2],v[3])));
+// 5) Mot juste dans le contexte
+[["Je bois de l'eau dans un ___.","verre","assiette","stylo"],["Le médecin travaille à l'___.","hôpital","école","boulangerie"],["En hiver, il fait ___.","froid","chaud","beau"],["Je lis un ___ avant de dormir.","livre","chaussure","fromage"],["Le chat chasse la ___.","souris","vache","voiture"],["Pour écrire, j'utilise un ___.","stylo","couteau","chapeau"],["Le poisson vit dans ___.","l'eau","l'arbre","le désert"],["Je mets mes pieds dans des ___.","chaussures","gants","lunettes"],["Le soleil se lève le ___.","matin","soir","minuit"],["On achète du pain à la ___.","boulangerie","pharmacie","gare"]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2],v[3])));
+// 6) Prépositions
+[["Je vais ___ Casablanca.","à","en","de"],["Elle habite ___ Maroc.","au","à","chez"],["Le livre est ___ la table.","sur","sous la chaise","entre"],["Il vient ___ France.","de","à","en"],["Nous partons ___ train.","en","à pied","sur"],["Le chat est caché ___ le lit.","sous","sur le toit","devant la télé"],["Je vais ___ le médecin.","chez","à","en"],["Elle parle ___ son frère.","avec","sans","pour manger"],["C'est le sac ___ Sara.","de","à","chez"],["Il travaille ___ 8h à 18h.","de","à","en"]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2],v[3])));
+// 7) Négation
+[["« Je mange. » à la négative :","Je ne mange pas.","Je mange pas ne.","Ne je pas mange."],["« Il est là. » à la négative :","Il n'est pas là.","Il est ne pas là.","Il pas est là."],["« Tu viens ? » Non, je ___ viens ___.","ne / pas","pas / ne","ne / jamais pas"],["« Elle a un chat. » à la négative :","Elle n'a pas de chat.","Elle n'a pas un chat.","Elle a ne pas chat."],["« Nous parlons. » à la négative :","Nous ne parlons pas.","Nous parlons ne pas.","Ne nous pas parlons."],["« Il veut tout. » Contraire :","Il ne veut rien.","Il veut rien ne.","Il ne veut tout pas."],["« Je vois quelqu'un. » à la négative :","Je ne vois personne.","Je vois personne ne.","Je ne vois quelqu'un pas."],["« Tu manges toujours. » Contraire :","Tu ne manges jamais.","Tu manges jamais ne.","Tu ne toujours manges."],["« C'est fini. » à la négative :","Ce n'est pas fini.","C'est ne pas fini.","Ce pas est fini."],["« Ils arrivent. » à la négative :","Ils n'arrivent pas.","Ils arrivent n'pas.","N'ils pas arrivent."]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2],v[3])));
+// 8) Ordre des mots
+[["mange / je / une pomme","Je mange une pomme.","Mange je une pomme.","Une pomme je mange."],["est / la maison / grande","La maison est grande.","Grande est la maison.","Est grande la maison."],["à l'école / va / Sara","Sara va à l'école.","Va Sara à l'école.","À l'école Sara va."],["un livre / lit / il","Il lit un livre.","Lit il un livre.","Un livre il lit."],["sont / les enfants / contents","Les enfants sont contents.","Contents sont les enfants.","Sont contents les enfants."],["demain / je / pars","Je pars demain.","Pars je demain.","Demain pars je."],["très / elle / est / gentille","Elle est très gentille.","Très elle est gentille.","Gentille très est elle."],["le bus / attend / nous","Nous attendons le bus.","Attend nous le bus.","Le bus nous attend."],["a / un vélo / Omar","Omar a un vélo.","A Omar un vélo.","Un vélo Omar a."],["dans le jardin / joue / le chat","Le chat joue dans le jardin.","Joue le chat dans le jardin.","Dans le jardin le chat joue."]]
+.forEach(v=>FR.push(Q("Remets en ordre : "+v[0],v[1],v[2],v[3])));
+// 9) Nombres en lettres
+[[17,"dix-sept","dix-seize","sept-dix"],[42,"quarante-deux","quatre-deux","quarante-douze"],[71,"soixante et onze","septante-un","soixante-onze"],[80,"quatre-vingts","huitante","quatre-vingt"],[95,"quatre-vingt-quinze","nonante-cinq","quatre-vingt-cinq"],[13,"treize","dix-trois","trente"],[30,"trente","treize","trois-zéro"],[58,"cinquante-huit","cinq-huit","cinquante-dix-huit"],[100,"cent","mille","dix-dix"],[21,"vingt et un","vingt-un","deux-un"]]
+.forEach(v=>FR.push(Q("Comment s'écrit "+v[0]+" ?",v[1],v[2],v[3])));
+// 10) Pronoms et questions
+[["« Tu vois Sara ? » — Oui, je ___ vois.","la","le","lui"],["« Tu donnes le livre à Omar ? » — Je ___ donne le livre.","lui","le","la"],["___ tu t'appelles ?","Comment","Quand","Où"],["___ habites-tu ?","Où","Qui","Combien"],["« Les enfants jouent. » Remplace par un pronom :","Ils jouent.","Il jouent.","Elles jouent."],["___ coûte ce téléphone ?","Combien","Comment","Pourquoi"],["___ est ton professeur ?","Qui","Où","Quand"],["« Je parle à ma mère. » — Je ___ parle.","lui","la","le"],["___ pars-tu ? Demain.","Quand","Qui","Combien"],["« Tu aimes le thé ? » — Oui, je ___ aime.","l'","la","lui"]]
+.forEach(v=>FR.push(Q(v[0],v[1],v[2],v[3])));
+
+/* ================= PYTHON : 10 formes différentes x 10 ================= */
+const PY=[];
+// 1) Calculs variés
+[[7,"+",5],[12,"-",4],[6,"*",3],[20,"/",4],[17,"%",5],[2,"**",4],[9,"+",8],[15,"-",6],[4,"*",7],[23,"%",6]]
+.forEach(v=>{const r=eval(v[0]+v[1]+v[2]);PY.push(Q("Qu'affiche ?\nprint("+v[0]+" "+v[1]+" "+v[2]+")",String(r),String(r+1),String(r-1)));});
+// 2) Variables
+for(let i=1;i<=10;i++)PY.push(Q("Qu'affiche ?\nx = "+i+"\nx = x + "+(i*2)+"\nprint(x)",String(i+i*2),String(i),String(i*2)));
+// 3) Tranches de texte (slicing)
+["python","maroc","bonjour","clavier","soleil","maison","ordinateur","livre","jardin","voiture"]
+.forEach(m=>PY.push(Q("Qu'affiche ?\nmot = '"+m+"'\nprint(mot[0:3])",m.slice(0,3),m.slice(0,2),m.slice(-3))));
+// 4) Listes : index
+[["rouge","vert","bleu"],["chat","chien","oiseau"],["lundi","mardi","mercredi"],["pomme","banane","orange"],["un","deux","trois"],["nord","sud","est"],["petit","moyen","grand"],["thé","café","lait"],["mer","montagne","désert"],["stylo","cahier","règle"]]
+.forEach((l,k)=>{const idx=k%3;PY.push(Q("Qu'affiche ?\nliste = "+JSON.stringify(l).replace(/"/g,"'")+"\nprint(liste["+idx+"])",l[idx],l[(idx+1)%3],l[(idx+2)%3]));});
+// 5) Conditions
+for(let i=1;i<=10;i++){const n=i*3;PY.push(Q("Qu'affiche ?\nn = "+n+"\nif n > 15:\n    print('grand')\nelse:\n    print('petit')",n>15?"grand":"petit",n>15?"petit":"grand"));}
+// 6) Boucles for
+for(let i=2;i<=11;i++)PY.push(Q("Qu'affiche ?\ntotal = 0\nfor i in range("+i+"):\n    total += i\nprint(total)",String(i*(i-1)/2),String(i*(i+1)/2),String(i)));
+// 7) Fonctions
+for(let i=1;i<=10;i++)PY.push(Q("Qu'affiche ?\ndef double(x):\n    return x * 2\nprint(double("+i+") + 1)",String(i*2+1),String(i*2),String(i+1)));
+// 8) Dictionnaires
+[["nom","Sara","age",20],["ville","Fès","code",30000],["fruit","pomme","prix",5],["nom","Omar","age",25],["pays","Maroc","capitale","Rabat"],["couleur","bleu","code",3],["animal","chat","pattes",4],["nom","Lina","age",18],["ville","Agadir","plage","oui"],["sport","foot","joueurs",11]]
+.forEach(d=>PY.push(Q("Qu'affiche ?\nd = {'"+d[0]+"': "+(typeof d[1]==="string"?"'"+d[1]+"'":d[1])+", '"+d[2]+"': "+(typeof d[3]==="string"?"'"+d[3]+"'":d[3])+"}\nprint(d['"+d[0]+"'])",String(d[1]),String(d[3]),d[0])));
+// 9) Comparaisons et booléens
+[[5,3,">"],[4,4,"=="],[2,7,"<"],[9,9,"!="],[6,2,">="],[3,8,"<="],[10,1,">"],[5,5,"=="],[7,12,"<"],[8,3,"!="]]
+.forEach(v=>{const r=eval(v[0]+v[2]+v[1]);PY.push(Q("Qu'affiche ?\nprint("+v[0]+" "+v[2]+" "+v[1]+")",r?"True":"False",r?"False":"True"));});
+// 10) Méthodes de texte variées
+[["salam","upper","SALAM"],["BONJOUR","lower","bonjour"],["maroc","capitalize","Maroc"],["  thé  ","strip","thé"],["python","replace('p','P')","Python"],["a,b,c","split(',')","['a', 'b', 'c']"],["bonjour","count('o')","2"],["soleil","startswith('s')","True"],["maison","endswith('n')","True"],["code","title","Code"]]
+.forEach(v=>PY.push(Q("Qu'affiche ?\nprint('"+v[0]+"'."+v[1]+")",v[2],v[0].trim(),"Erreur")));
+
+/* ================= MOTEUR ================= */
+let liste=FR,i=0,score=0,rep=false,fini=false;
+const $=id=>document.getElementById(id);
+function melanger(t){return t.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+function afficher(){
+  const e=liste[i];rep=false;
+  $('num').textContent='Exercice '+(i+1)+' / '+liste.length;
+  $('q').textContent=e.q;
+  $('prog').style.width=(i/liste.length*100)+'%';
+  $('next').textContent=i===liste.length-1?'Terminer':'Suivant';
+  $('next').classList.remove('actif');
+  $('ch').innerHTML='';
+  melanger(e.c.map((t,k)=>({t,ok:k===e.a}))).forEach(o=>{
+    const b=document.createElement('button');b.className='c';b.textContent=o.t;
+    b.onclick=()=>{
+      if(rep)return;rep=true;
+      if(o.ok){b.classList.add('ok');score++;}else{b.classList.add('no');}
+      [...$('ch').children].forEach(x=>{if(x.textContent===e.c[e.a])x.classList.add('ok');});
+      $('sc').textContent='Score : '+score;
+      $('next').classList.add('actif');
+    };
+    $('ch').appendChild(b);
+  });
+}
+function choisir(l,fr){
+  liste=melanger(l.slice());i=0;score=0;fini=false;$('sc').textContent='Score : 0';
+  $('bf').classList.toggle('on',fr);$('bp').classList.toggle('on',!fr);
+  afficher();
+}
+$('bf').onclick=()=>choisir(FR,true);
+$('bp').onclick=()=>choisir(PY,false);
+$('next').onclick=()=>{
+  if(fini){choisir(liste,$('bf').classList.contains('on'));return;}
+  if(!rep)return;
+  if(i<liste.length-1){i++;afficher();}
+  else{
+    fini=true;
+    $('num').textContent='Terminé 🎉';
+    $('q').textContent='Bravo ! Score final : '+score+' / '+liste.length;
+    $('ch').innerHTML='';$('prog').style.width='100%';
+    $('next').textContent='Recommencer';$('next').classList.add('actif');
+  }
+};
+choisir(FR,true);
+</script>
+</body>
+</html>
